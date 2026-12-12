@@ -297,7 +297,7 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
   ];
 
-  final List< _categorias = [
+  final _categorias = [
     {'nome': 'Calçados', 'icone': Icons.directions_run},
     {'nome': 'Roupas', 'icone': Icons.checkroom},
     {'nome': 'Acessórios', 'icone': Icons.shopping_bag_outlined},
