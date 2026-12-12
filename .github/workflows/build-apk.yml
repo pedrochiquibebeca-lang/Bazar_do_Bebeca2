@@ -1,8 +1,9 @@
+
 name: Build Android APK
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   workflow_dispatch:
 
 jobs:
@@ -13,25 +14,40 @@ jobs:
       - name: Clonar repositorio
         uses: actions/checkout@v4
 
+      - name: Verificar ficheiros do projeto
+        run: |
+          echo "Diretorio atual:"
+          pwd
+          echo "Conteudo do repositorio:"
+          ls -la
+          echo "Ficheiros encontrados:"
+          find . -maxdepth 3 -type f | sort
+          echo "Verificar ficheiros principais:"
+          test -f pubspec.yaml || (echo "ERRO: pubspec.yaml nao encontrado" && exit 1)
+          test -f lib/main.dart || (echo "ERRO: lib/main.dart nao encontrado" && exit 1)
+
       - name: Configurar Java
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: '17'
 
       - name: Configurar Flutter
         uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.24.0'
-          channel: 'stable'
+          channel: stable
 
-      - name: Gerar estrutura Android do projeto
-        run: flutter create . --project-name bazar_do_bebeca
+      - name: Gerar estrutura Android
+        run: flutter create --platforms=android . --project-name bazar_do_bebeca
 
       - name: Instalar dependencias
         run: flutter pub get
 
-      - name: Compilar APK de teste
+      - name: Verificar projeto
+        run: flutter analyze
+
+      - name: Compilar APK
         run: flutter build apk --debug
 
       - name: Disponibilizar APK para descarga
@@ -39,3 +55,4 @@ jobs:
         with:
           name: bazar-do-bebeca-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
